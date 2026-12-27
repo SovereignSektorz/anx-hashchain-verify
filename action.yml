@@ -1,0 +1,30 @@
+name: 'ArcaneXus SHA-256 Hash-Chain Verifier'
+description: 'Zero-dependency Python verifier that validates append-only SHA-256 JSONL audit logs and execution bundles in CI/CD.'
+author: 'Michael Joseph Sandford'
+branding:
+  icon: 'shield'
+  color: 'blue'
+inputs:
+  ledger_path:
+    description: 'Path to JSONL ledger or exported evidence JSON file to verify'
+    required: true
+  fail_on_open_gate:
+    description: 'Fail the check if an execution bundle reports gate.open == true (true/false)'
+    required: false
+    default: 'false'
+outputs:
+  verified:
+    description: 'true if the full SHA-256 hash chain passed verification'
+    value: ${{ steps.verify.outputs.verified }}
+  entries:
+    description: 'Number of verified entries in the ledger'
+    value: ${{ steps.verify.outputs.entries }}
+  head_hash:
+    description: 'Final SHA-256 chain head digest'
+    value: ${{ steps.verify.outputs.head_hash }}
+runs:
+  using: 'composite'
+  steps:
+    - id: verify
+      shell: bash
+      run: python3 "${{ github.action_path }}/verify_action.py" "${{ inputs.ledger_path }}" "${{ inputs.fail_on_open_gate }}"
